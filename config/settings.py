@@ -9,8 +9,15 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
+from dotenv import load_dotenv
 from pathlib import Path
+
+# Загружаем переменные из .env
+load_dotenv()
+# Почему load_dotenv() лучше оставить явно в коде: если кто-то запустит проект из обычного терминала
+# (poetry run python manage.py runserver) без плагинов PyCharm, или  старой версии PyCharm без вызова load_dotenv()
+# Python не прочитает файл .env, и os.getenv(...) вернёт None.
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -25,7 +32,13 @@ SECRET_KEY = "django-insecure-kj$akb2#$)ggk&%7@qj!jan=^f0!a#83+b5^3%2wha#3j#&v2@
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+# Можно писать и пустой [], но Django есть встроенное исключение: пока DEBUG = True, пустой список ALLOWED_HOSTS = []
+# автоматически разрешает запросы с localhost, 127.0.0.1 и [::1]. Но как только кто-то переключите DEBUG = False
+# в .env (например, чтобы протестировать работу клиентского/серверного кеширования или кастомные страницы ошибок),
+# с пустым ALLOWED_HOSTS = [] Django сразу выдаст ошибку CommandError:
+# You must set settings.ALLOWED_HOSTS if DEBUG is False.
+# Поэтому прописать ["127.0.0.1", "localhost"] заранее — хорошая страховка.
 
 
 # Application definition
@@ -72,13 +85,24 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",
+#     }
+# }
+
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",  # ИИ рекомендует вместо django.db.backends.postgresql_psycopg2,
+        # так как он устарел, начиная с Django 2.0+
+        "NAME": os.getenv("POSTGRES_DB"),
+        "USER": os.getenv("POSTGRES_USER"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
+        "HOST": os.getenv("POSTGRES_HOST"),
+        "PORT": os.getenv("POSTGRES_PORT", default="5432"),
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -115,6 +139,22 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = "static/"
+# Путь к корневой папке static
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+# URL-адрес для доступа к медиафайлам через браузер
+MEDIA_URL = '/media/'
+
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Абсолютный путь в вашей файловой системе, куда Django будет физически сохранять картинки
+# BASE_DIR / "media" — это современный стиль (через библиотеку pathlib, которая используется в Django по умолчанию
+# начиная с версии 3.1). Оператор / здесь сам склеивает пути с учётом вашей операционной системы (Windows или Linux).
+# os.path.join(BASE_DIR, 'media') — это более старый, классический стиль из ранних версий Django (через модуль os),
+# который делает ровно то же самое.
+# MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 # Email
@@ -124,4 +164,11 @@ MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "unique-snowflake",
+    }
 }
