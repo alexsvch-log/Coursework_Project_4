@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "users",
+    "mailing",
 ]
 
 MIDDLEWARE = [
@@ -67,7 +69,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -122,6 +124,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTH_USER_MODEL = "users.User"
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
@@ -149,7 +152,7 @@ MEDIA_URL = '/media/'
 
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Абсолютный путь в вашей файловой системе, куда Django будет физически сохранять картинки
+# Абсолютный путь в нашей файловой системе, куда Django будет физически сохранять картинки
 # BASE_DIR / "media" — это современный стиль (через библиотеку pathlib, которая используется в Django по умолчанию
 # начиная с версии 3.1). Оператор / здесь сам склеивает пути с учётом вашей операционной системы (Windows или Linux).
 # os.path.join(BASE_DIR, 'media') — это более старый, классический стиль из ранних версий Django (через модуль os),
@@ -160,11 +163,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
+# Мы используем стандартную функцию send_mail() и обращение к settings.EMAIL_HOST_USER. Поэтому MAILERS можно убрать
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "noreply@example.com")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+#  Адреса для редиректа после авторизации и выхода
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
 
 CACHES = {
     "default": {

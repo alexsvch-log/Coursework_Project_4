@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Главная — Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+    <div class="container-fluid py-2">
+        <h1 class="display-5 fw-bold">Сервис управления рассылками</h1>
+        <p class="col-md-8 fs-5 text-muted">
+            Создавайте базы получателей, формируйте шаблоны писем, запускайте рассылки по расписанию или вручную и отслеживайте статистику доставляемости.
+        </p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'mailing:mailing_create' %}" class="btn btn-primary btn-lg">Создать рассылку</a>
+        {% else %}
+            <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg">Начать работу</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row text-center g-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-primary">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Всего рассылок</h5>
+                <p class="display-4 fw-bold text-primary">{{ total_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-success">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Активных рассылок</h5>
+                <p class="display-4 fw-bold text-success">{{ active_mailings }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100 border-info">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Уникальных получателей</h5>
+                <p class="display-4 fw-bold text-info">{{ unique_recipients }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
