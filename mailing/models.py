@@ -1,5 +1,3 @@
-from django.db import models
-
 # Create your models here.
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -162,4 +160,3 @@ class MailingAttempt(models.Model):
 
     def __str__(self):
         return f"Попытка #{self.pk} для рассылки #{self.mailing.pk} — {self.status}"
-

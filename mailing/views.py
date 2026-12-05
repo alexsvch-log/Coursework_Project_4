@@ -1,5 +1,3 @@
-from django.shortcuts import render
-
 # Create your views here.
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
@@ -251,4 +249,3 @@ class MailingAttemptListView(LoginRequiredMixin, ListView):
         context["success_attempts"] = qs.filter(status=MailingAttempt.STATUS_SUCCESS).count()
         context["failed_attempts"] = qs.filter(status=MailingAttempt.STATUS_FAILED).count()
         return context
-

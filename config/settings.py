@@ -129,9 +129,9 @@ AUTH_USER_MODEL = "users.User"
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "ru-ru"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Europe/Moscow"
 
 USE_I18N = True
 
@@ -163,10 +163,22 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
+DEFAULT_CHARSET = "utf-8"
+
 # Мы используем стандартную функцию send_mail() и обращение к settings.EMAIL_HOST_USER. Поэтому MAILERS можно убрать
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "noreply@example.com")
+# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "noreply@example.com")
+# DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+# Настройки для отправки на реальные почты, протокол SSL (в Django ему соответствует настройка EMAIL_USE_SSL = True)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.getenv("EMAIL_HOST")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", 465))
+EMAIL_USE_SSL = True
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
 
 #  Адреса для редиректа после авторизации и выхода
 LOGIN_URL = "users:login"

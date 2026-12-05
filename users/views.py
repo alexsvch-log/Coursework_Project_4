@@ -1,5 +1,3 @@
-from django.shortcuts import render
-
 # Create your views here.
 import secrets
 from django.conf import settings
@@ -27,8 +25,9 @@ class RegisterView(CreateView):
         user.token = token
         user.save()
 
-        host = self.request.get_host()
-        url = f"http://{host}/users/email-confirm/{token}/"
+        url = self.request.build_absolute_uri(
+            reverse("users:email-confirm", args=[token])
+        )
         send_mail(
             subject="Подтверждение регистрации",
             message=f"Для подтверждения вашей почты перейдите по ссылке: {url}",

@@ -1,5 +1,3 @@
-from django.contrib import admin
-
 # Register your models here.
 from django.contrib import admin
 from mailing.models import Mailing, MailingAttempt, Message, Recipient
@@ -27,4 +25,3 @@ class MailingAdmin(admin.ModelAdmin):
 class MailingAttemptAdmin(admin.ModelAdmin):
     list_display = ("id", "mailing", "attempt_time", "status")
     list_filter = ("status",)
-
