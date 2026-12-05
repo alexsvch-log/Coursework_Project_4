@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h3 class="card-title mb-3">Мой профиль</h3>
+                {% if user.avatar %}
+                    <div class="mb-3 text-center">
+                        <img src="{{ user.avatar.url }}" alt="Аватар" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;">
+                    </div>
+                {% endif %}
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100">Сохранить изменения</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

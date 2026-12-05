@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Отчёты по рассылкам{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Статистика попыток рассылок</h2>
+
+<div class="row text-center mb-4 g-3">
+    <div class="col-md-4">
+        <div class="card bg-white shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Всего попыток</h6>
+                <h3>{{ total_attempts }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-white shadow-sm border-success">
+            <div class="card-body">
+                <h6 class="text-muted">Успешных отправок</h6>
+                <h3 class="text-success">{{ success_attempts }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-white shadow-sm border-danger">
+            <div class="card-body">
+                <h6 class="text-muted">Неуспешных попыток</h6>
+                <h3 class="text-danger">{{ failed_attempts }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-bordered bg-white align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Дата и время</th>
+                <th>Рассылка</th>
+                <th>Статус</th>
+                <th>Ответ почтового сервера</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+                <tr>
+                    <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                    <td>#{{ attempt.mailing.pk }} — {{ attempt.mailing.message.subject }}</td>
+                    <td>
+                        {% if attempt.status == 'Успешно' %}
+                            <span class="badge bg-success">{{ attempt.status }}</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ attempt.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ attempt.server_response }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Попыток рассылок пока не зафиксировано.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
